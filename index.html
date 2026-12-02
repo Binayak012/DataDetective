@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFF6E8">
+<title>datadetective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF6E8;--ink:#2B2118;--mute:#7a6a5c;--card:#fff;--soft:#FFEBCF;--line:#EADCC8;
+--tomato:#FF6B4A;--sun:#FFC93C;--mint:#2BC48A;--sky:#4D9DFF;
+--s1:#2F7BF5;--s2:#FF6B4A;--s3:#1FAE7E;--s4:#E9A400;--band:rgba(255,201,60,.28);--good:#1FAE7E;--bad:#E5482B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.btn{font-family:Fredoka,Nunito,sans-serif}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,60px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:21px;font-weight:600}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--ink)}
+.btn{font-size:19px;font-weight:600;color:var(--ink);background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:12px 22px;min-height:52px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.go{background:var(--tomato);color:#fff}.btn.plain{background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.logo{font-size:26px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.logo svg{width:34px;height:34px;flex:none}
+.tabs{display:flex;gap:8px}
+.tab{font:600 16px Fredoka,sans-serif;color:var(--ink);background:transparent;border:3px solid transparent;border-radius:14px;padding:8px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tab[aria-current=true]{background:#fff;border-color:var(--ink)}
+.screen[hidden]{display:none}
+.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 22px}
+.hud h2{font-size:clamp(24px,3vw,32px)}
+.small{font-size:14px;color:var(--mute)}
+/* home */
+.home-top{padding:clamp(12px,3vw,36px) 0 28px;max-width:40em}
+.home-top p{font-size:19px;margin-top:14px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;padding-bottom:64px}
+.case{font:inherit;color:var(--ink);text-align:left;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s}
+.case:hover{transform:translateY(-3px) rotate(-.4deg)}
+.case svg{display:block;width:100%;aspect-ratio:16/10;border-bottom:3px solid var(--ink)}
+.case .meta{padding:14px 16px 16px;display:grid;gap:6px}
+.case .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font:600 13px Fredoka,sans-serif;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:var(--soft)}
+.mini{display:flex;gap:2px}.mini svg{width:20px;height:20px;border:0;aspect-ratio:1}
+/* story */
+.story{overflow:hidden;margin-bottom:64px}
+.stage{position:relative;aspect-ratio:16/9;background:#8fd3ff;border-bottom:3px solid var(--ink);overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.stage.auto{aspect-ratio:auto;background:var(--soft)}
+.cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px}
+.cap p{font:600 clamp(19px,2.4vw,26px)/1.25 Fredoka,sans-serif;max-width:32em;flex:1 1 300px}
+.ctrl{display:flex;gap:10px;align-items:center}
+.dots{display:flex;gap:6px;padding:0 20px 18px}.dots i{width:28px;height:8px;border-radius:9px;border:2px solid var(--ink);background:#fff}.dots i.on{background:var(--ink)}
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:clamp(16px,3vw,32px)}
+.sus{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.sus svg{width:64px;height:64px;display:block;margin:0 auto 6px}
+.sus b{font:600 17px/1.15 Fredoka,sans-serif}
+.st *{transform-box:fill-box}
+.pop{transform-origin:center;animation:pop .55s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes pop{from{transform:scale(0) rotate(-12deg);opacity:0}}
+.drift{animation:drift 14s linear infinite}@keyframes drift{to{transform:translateX(120px)}}
+.away{animation:away 2.6s ease-in forwards}@keyframes away{to{transform:translateX(-700px)}}
+.toOrange{animation:toOrange 3.5s ease forwards}@keyframes toOrange{to{fill:#FF7A3D}}
+.toHot{animation:toHot 3.5s ease forwards}@keyframes toHot{to{fill:#FFC765}}
+.haze{animation:haze 3.5s ease forwards;opacity:0}@keyframes haze{to{opacity:.38}}
+.dim{animation:dim 3.5s ease forwards}@keyframes dim{to{fill:#FF4A1F;transform:scale(.7)}}
+.grow{transform-origin:center;animation:grow 3s ease forwards}@keyframes grow{to{transform:scale(1.6)}}
+.rise{transform-origin:bottom;animation:rise 3.2s cubic-bezier(.2,.8,.3,1) backwards}@keyframes rise{from{transform:scaleY(0)}}
+.fall{animation:fall linear infinite}@keyframes fall{from{transform:translateY(-480px)}to{transform:translateY(0)}}
+.rain{animation:rain .8s linear infinite}@keyframes rain{from{transform:translate(12px,-60px)}to{transform:translate(-12px,60px)}}
+.wave{animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+/* board */
+.moves{display:flex;align-items:center;gap:6px;font:600 16px Fredoka,sans-serif}
+.moves svg{width:30px;height:30px}
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start;padding-bottom:64px}
+.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.clue{font:inherit;text-align:left;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
+.clue:hover:not(:disabled){transform:translateY(-2px)}
+.ic{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);display:grid;place-items:center}
+.ic svg{width:26px;height:26px}
+.clue b{font:600 17px/1.15 Fredoka,sans-serif;display:block}
+.clue small{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}
+.clue.open{background:var(--soft)}
+.clue.cur{box-shadow:3px 3px 0 var(--ink),0 0 0 4px var(--sky)}
+.clue:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.got{font:600 12px Fredoka,sans-serif;color:var(--good)}
+.viewer{padding:20px 20px 16px;position:sticky;top:16px}
+.vtag{display:inline-block;font:600 14px Fredoka,sans-serif;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;margin-bottom:8px}
+.take{font-size:17px;margin-top:12px;background:var(--bg);border-radius:14px;padding:12px 14px}
+.fig{position:relative;min-height:260px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:700 12px Nunito,sans-serif;fill:var(--mute)}
+.tip{position:absolute;top:6px;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;padding:7px 10px;border-radius:10px;white-space:nowrap;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:700;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);margin-right:6px;vertical-align:-2px}
+.load{padding:50px 0;color:var(--mute);font-weight:700;text-align:center}.err{color:var(--bad);font-weight:700;padding:20px 0}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.bar div{height:24px;background:var(--bg);border:2px solid var(--ink);border-radius:8px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--sky)}
+.bar span:last-child{text-align:right}
+/* accuse + result */
+.panel{padding:clamp(20px,3vw,32px);margin-bottom:64px}
+fieldset{border:0;padding:0;margin:0 0 24px}legend{font:600 20px Fredoka,sans-serif;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;min-height:54px;cursor:pointer;font-weight:700;position:relative}
+.opt:has(input:checked){background:var(--sun);box-shadow:3px 3px 0 var(--ink)}
+.opt:has(input:disabled){opacity:.35;cursor:not-allowed}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .dot{flex:none;width:22px;height:22px;border:3px solid var(--ink);border-radius:50%;background:#fff}
+.opt:has(input[type=checkbox]) .dot{border-radius:7px}
+.opt:has(input:checked) .dot{background:var(--ink)}
+.opt:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:3px}
+.result{text-align:center;padding:clamp(24px,4vw,48px);margin-bottom:64px}
+.stars{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.stars svg{width:64px;height:64px}
+.stars svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}.stars svg:nth-child(2){animation-delay:.12s}.stars svg:nth-child(3){animation-delay:.24s}
+.result p.big{font-size:19px;max-width:34em;margin:12px auto 0}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:26px;text-align:left}
+.lesson{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:14px}
+.lesson b{font:600 17px Fredoka,sans-serif;display:block;margin-bottom:2px}
+.again{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+/* lab */
+.lab{padding:clamp(20px,3vw,32px);margin:8px 0 64px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+label.f{display:grid;gap:4px;font:600 15px Fredoka,sans-serif}
+input[type=text],input[type=date],select{font:700 16px Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:9px 12px;min-height:50px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 4px 4px 12px;font-weight:700;font-size:15px}
+.chip i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.chip button{font:inherit;border:0;background:none;color:var(--ink);cursor:pointer;min-width:34px;min-height:34px;border-radius:50%}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:2px solid var(--line)}th{font:600 15px Fredoka,sans-serif}
+td.num,th.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{font-size:14px;color:var(--mute);padding:8px 0 40px}footer a{color:inherit}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}.viewer{position:static}.lineup{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.deck{grid-template-columns:minmax(0,1fr)}.tabs{gap:2px}.tab{padding:8px 9px;font-size:15px}.logo{font-size:21px;gap:6px}.logo svg{width:28px;height:28px}.cap .ctrl{width:100%}.cap .ctrl .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <button class="logo" data-go="home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="#FFC93C" stroke="#2B2118" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#2B2118" stroke-width="5" stroke-linecap="round"/><path d="M11 19l4-5 3 3 4-5" fill="none" stroke="#2B2118" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>datadetective</button>
+  <div class="tabs"><button class="tab" data-go="home" aria-current="true">Cases</button><button class="tab" data-go="lab">Open Lab</button></div>
+</nav>
+
+<section class="screen" id="home">
+  <div class="home-top"><h1>Real weird weather. Real data. You solve it.</h1><p>Each case is something that actually happened. Open clues, read the charts, and name the culprit before you run out of moves.</p></div>
+  <div class="cases" id="cases"></div>
+</section>
+
+<section class="screen" id="story" hidden>
+  <div class="box story">
+    <div class="stage" id="stage"></div>
+    <div class="cap"><p id="caption"></p><div class="ctrl"><button class="btn plain" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Next</button></div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section class="screen" id="board" hidden>
+  <div class="hud">
+    <h2 id="caseTitle"></h2>
+    <div class="moves" id="moves" aria-live="polite"></div>
+    <button class="btn go" id="toAccuse" type="button" disabled>I know who did it</button>
+  </div>
+  <div class="board">
+    <div class="deck" id="deck"></div>
+    <div class="box viewer" id="viewer"></div>
+  </div>
+</section>
+
+<section class="screen" id="accuse" hidden>
+  <div class="hud"><h2>Make your accusation</h2><button class="btn plain" data-go="board" type="button">Back to clues</button></div>
+  <form class="box panel" id="accuseForm">
+    <fieldset><legend>Who did it?</legend><div class="opts" id="causes"></div></fieldset>
+    <fieldset><legend>Your proof (pick up to 2 clues)</legend><div class="opts" id="evidence"></div></fieldset>
+    <button class="btn go" type="submit">Close the case</button>
+  </form>
+</section>
+
+<section class="screen" id="result" hidden></section>
+
+<section class="screen" id="lab" hidden>
+  <div class="hud"><div><h2>Open Lab</h2><p class="small" style="margin-top:6px;font-weight:700">Your turn. Pick up to 3 places, something to measure, and dates.</p></div></div>
+  <div class="box lab">
+    <div class="row">
+      <label class="f">Add a place<input type="text" id="q" placeholder="Any city or town" autocomplete="off"></label>
+      <button class="btn plain" id="add" type="button">Add</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <label class="f">Measure<select id="var"></select></label>
+      <label class="f">From<input type="date" id="from" value="2023-06-01"></label>
+      <label class="f">To<input type="date" id="to" value="2023-06-30"></label>
+      <button class="btn" id="run" type="button">Pull data</button>
+    </div>
+    <p class="small" id="labHint">Air quality data starts August 2022. Weather goes back to 1940. Up to 2 years at a time.</p>
+    <div id="labOut"></div>
+  </div>
+</section>
+
+<footer>Data from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0): weather from its historical archive, air quality from the Copernicus Atmosphere Monitoring Service (CAMS). These are model estimates, not station readings, so extreme days can read lower than the official records. Mentors: each case is one object in the <code>CASES</code> list in this file, so you can copy one to write a new mystery.</footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AQ='https://air-quality-api.open-meteo.com/v1/air-quality',WX='https://archive-api.open-meteo.com/v1/archive',GEO='https://geocoding-api.open-meteo.com/v1/search';
+const COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day=k=>{const[y,m,d]=k.split('-');return d?MON[m-1]+' '+(+d):y};
+const f=v=>v==null||isNaN(v)?'–':v===0?'0':Math.abs(v)<1?v.toFixed(2):Math.abs(v)<10?v.toFixed(1):String(Math.round(v));
+const mean=a=>{const b=a.filter(v=>v!=null);return b.length?b.reduce((p,c)=>p+c,0)/b.length:null};
+const sum=a=>a.reduce((p,c)=>p+(c??0),0);
+const argmax=a=>{let i=-1;a.forEach((v,j)=>{if(v!=null&&(i<0||v>a[i]))i=j});return i};
+const argmin=a=>{let i=-1;a.forEach((v,j)=>{if(v!=null&&(i<0||v<a[i]))i=j});return i};
+const why=e=>/fetch|network|load failed/i.test(e.message)?'your browser blocked the request to Open-Meteo. Open this file in a normal browser tab, not a preview, and turn off ad blockers for this page':e.message;
+
+const VARS={
+  pm2_5:{src:'aq',label:'PM2.5 (fine particles)',unit:'µg/m³'},
+  pm10:{src:'aq',label:'PM10 (coarse particles)',unit:'µg/m³'},
+  nitrogen_dioxide:{src:'aq',label:'Nitrogen dioxide (NO₂)',unit:'µg/m³'},
+  ozone:{src:'aq',label:'Ozone',unit:'µg/m³'},
+  us_aqi:{src:'aq',label:'US Air Quality Index (daily worst)',unit:'',agg:'max'},
+  aerosol_optical_depth:{src:'aq',label:'Aerosol optical depth (haze)',unit:''},
+  temperature_2m:{src:'wx',label:'Temperature (daily high)',unit:'°F',agg:'max'},
+  temp_mean:{src:'wx',api:'temperature_2m',label:'Temperature (daily average)',unit:'°F'},
+  relative_humidity_2m:{src:'wx',label:'Humidity',unit:'%'},
+  precipitation:{src:'wx',label:'Rain and melted snow (daily total)',unit:'in',agg:'sum'},
+  snowfall:{src:'wx',label:'Snowfall (daily total)',unit:'in',agg:'sum'},
+  pressure_msl:{src:'wx',label:'Air pressure',unit:'hPa'},
+  cloud_cover:{src:'wx',label:'Cloud cover',unit:'%'},
+  shortwave_radiation:{src:'wx',label:'Sunlight (average)',unit:'W/m²'},
+  wind_speed_10m:{src:'wx',label:'Wind speed',unit:'mph'}
+};
+const U=v=>{const u=VARS[v].unit;return!u?'':/^[°%]/.test(u)?u:' '+u};
+
+const cache=new Map();
+async function api(base,p){
+  const u=new URL(base);for(const k in p)u.searchParams.set(k,p[k]);
+  const key=u.toString();
+  if(!cache.has(key))cache.set(key,fetch(key).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.reason||'HTTP '+r.status);return j}));
+  try{return await cache.get(key)}catch(e){cache.delete(key);throw e}
+}
+const WXU={temperature_unit:'fahrenheit',wind_speed_unit:'mph',precipitation_unit:'inch'};
+async function hourly(pl,v,s,e){
+  const wx=v==='wind_direction_10m'||VARS[v]?.src==='wx',name=VARS[v]?.api||v;
+  const j=await api(wx?WX:AQ,{latitude:pl.lat,longitude:pl.lon,start_date:s,end_date:e,hourly:name,timezone:'auto',...(wx?WXU:{})});
+  return{time:j.hourly.time,vals:j.hourly[name]};
+}
+async function daily(pl,v,s,e){
+  const h=await hourly(pl,v,s,e),agg=VARS[v].agg,by=new Map();
+  h.time.forEach((t,i)=>{const k=t.slice(0,10);if(!by.has(k))by.set(k,[]);if(h.vals[i]!=null)by.get(k).push(h.vals[i])});
+  const days=[...by.keys()];
+  return{days,vals:days.map(k=>{const a=by.get(k);if(!a.length)return null;const s=sum(a);return agg==='max'?Math.max(...a):agg==='sum'?s:s/a.length})};
+}
+async function yearlyMax(pl,y0,y1){
+  const j=await api(WX,{latitude:pl.lat,longitude:pl.lon,start_date:y0+'-01-01',end_date:y1+'-12-31',daily:'temperature_2m_max',timezone:'auto',...WXU});
+  const by=new Map();j.daily.time.forEach((t,i)=>{const y=t.slice(0,4),x=j.daily.temperature_2m_max[i];if(x!=null)by.set(y,Math.max(by.get(y)??-1e9,x))});
+  return{days:[...by.keys()],vals:[...by.values()]};
+}
+const at=(d,k)=>d.vals[d.days.indexOf(k)];
+const inBand=(d,b)=>d.vals.filter((v,i)=>d.days[i]>=b[0]&&d.days[i]<=b[1]);
+const outBand=(d,b)=>d.vals.filter((v,i)=>d.days[i]<b[0]||d.days[i]>b[1]);
+
+/* ---------- charts ---------- */
+const nice=m=>{const p=10**Math.floor(Math.log10(m));for(const k of[1,2,2.5,5,10])if(k*p>=m)return k*p};
+function lineChart(fig,cfg){
+  fig._ro?.disconnect();
+  const n=cfg.labels.length,many=cfg.series.length>1,xf=cfg.xf||day;
+  fig.innerHTML='<svg role="img"></svg><div class="tip" hidden></div>';
+  const s=fig.firstChild,tip=fig.lastChild;
+  s.setAttribute('aria-label',cfg.series.map(x=>x.name).join(', ')+' over time');
+  const all=cfg.series.flatMap(x=>x.vals).filter(v=>v!=null);
+  const hi=Math.max(...all),lo=Math.min(...all);
+  const from0=cfg.zero!==false&&lo>=0;let bot=0,top=nice(hi||1);
+  if(!from0){let st=nice(((hi-lo)||1)/3.2)/(1);bot=Math.floor(lo/st)*st;while(bot+4*st<hi)st=nice(st*1.01);bot=Math.floor(lo/st)*st;if(bot+4*st<hi)bot+=st;top=bot+4*st}
+  const b=cfg.band?[cfg.labels.indexOf(cfg.band[0]),cfg.labels.indexOf(cfg.band[1])]:null;
+  let G;
+  const draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    const sm=W<520,L=sm?38:48,R=10,T=10,B=26,pw=W-L-R,ph=H-T-B,step=n>1?pw/(n-1):pw;
+    const X=i=>L+(n>1?i*step:pw/2),Y=v=>T+ph-(v-bot)/((top-bot)||1)*ph;
+    G={X,Y,L,W,step};
+    let h='';
+    if(b&&b[0]>=0&&b[1]>=0){const a=Math.max(L,X(b[0])-step/2),c=Math.min(W-R,X(b[1])+step/2);h+=`<rect x="${a}" y="${T}" width="${c-a}" height="${ph}" style="fill:var(--band)"/>`}
+    for(let k=0;k<=4;k++){const v=bot+(top-bot)*k/4,y=Y(v);h+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${f(v)}</text>`}
+    const every=Math.ceil(n/(sm?4:8));
+    cfg.labels.forEach((k,i)=>{if(i%every===0)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(xf(k))}</text>`});
+    cfg.series.forEach((sr,j)=>{let d='',pen=false;sr.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});
+      h+=`<path d="${d}" style="fill:none;stroke:${COLORS[j]};stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"/>`;
+      if(n<=31)sr.vals.forEach((v,i)=>{if(v!=null)h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" style="fill:${COLORS[j]};stroke:#fff;stroke-width:1.5"/>`})});
+    h+=`<g class="hv" style="display:none"><line y1="${T}" y2="${T+ph}" style="stroke:var(--ink);stroke-width:1"/>${cfg.series.map((_,j)=>`<circle r="5" style="fill:${COLORS[j]};stroke:#2B2118;stroke-width:2.5"/>`).join('')}</g><rect x="${L}" y="0" width="${pw}" height="${H}" style="fill:transparent"/>`;
+    s.innerHTML=h;
+  };
+  s.addEventListener('pointermove',ev=>{
+    if(!G)return;const x=ev.clientX-s.getBoundingClientRect().left;
+    const i=Math.max(0,Math.min(n-1,Math.round((x-G.L)/(G.step||1))));
+    const hv=s.querySelector('.hv');hv.style.display='';
+    const ln=hv.querySelector('line');ln.setAttribute('x1',G.X(i));ln.setAttribute('x2',G.X(i));
+    hv.querySelectorAll('circle').forEach((c,j)=>{const v=cfg.series[j].vals[i];c.style.display=v==null?'none':'';if(v!=null){c.setAttribute('cx',G.X(i));c.setAttribute('cy',G.Y(v))}});
+    tip.hidden=false;
+    tip.innerHTML=`<b>${esc(xf(cfg.labels[i]))}</b>`+cfg.series.map(sr=>`<br>${many?esc(sr.name)+': ':''}${f(sr.vals[i])} ${esc(cfg.unit)}`).join('');
+    const left=G.X(i)+12;tip.style.left=(left+tip.offsetWidth>G.W?G.X(i)-tip.offsetWidth-12:left)+'px';
+  });
+  s.addEventListener('pointerleave',()=>{tip.hidden=true;const hv=s.querySelector('.hv');if(hv)hv.style.display='none'});
+  const ro=new ResizeObserver(draw);ro.observe(s);fig._ro=ro;
+}
+const legend=series=>series.length<2?'':`<div class="legend">${series.map((s,j)=>`<span><i style="background:${COLORS[j]}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+
+/* ---------- clue builders ---------- */
+const line=(labels,v,series,band,take,extra)=>({labels,band,unit:VARS[v].unit,series,take,zero:!/°F|hPa/.test(VARS[v].unit),...extra});
+async function placesClue(ps,v,s,e,band,mode){
+  const r=await Promise.all(ps.map(p=>daily(p,v,s,e))),u=U(v);
+  const parts=ps.map((p,j)=>{const d=r[j];
+    if(mode==='total')return`${esc(p.name)} <b>${f(sum(inBand(d,band)))}${u}</b>`;
+    const k=argmax(d.vals);return`${esc(p.name)} <b>${f(d.vals[k])}${u}</b> (${day(d.days[k])})`});
+  const lead=mode==='total'?`Total from ${day(band[0])} to ${day(band[1])}: `:'Peak day: ';
+  return line(r[0].days,v,ps.map((p,j)=>({name:p.name,vals:r[j].vals})),band,lead+parts.join(', ')+'.');
+}
+async function yearsClue(pl,v,ranges,band,mode){
+  const r=await Promise.all(ranges.map(([s,e])=>daily(pl,v,s,e))),u=U(v);
+  const val=d=>mode==='total'?sum(d.vals):mode==='mean'?mean(d.vals):d.vals[argmax(d.vals)];
+  const word=mode==='total'?'Total':mode==='mean'?'Average':'Peak';
+  return line(r[0].days,v,ranges.map(([s],j)=>({name:s.slice(0,4),vals:r[j].vals})),band,
+    ranges.map(([s],j)=>`${word} in ${s.slice(0,4)}: <b>${f(val(r[j]))}${u}</b>`).join('. ')+'.');
+}
+async function bandClue(pl,v,s,e,band,text){
+  const d=await daily(pl,v,s,e),u=U(v);
+  return line(d.days,v,[{name:VARS[v].label,vals:d.vals}],band,text({in:mean(inBand(d,band)),out:mean(outBand(d,band)),d,u}));
+}
+const NAMES=['N','NE','E','SE','S','SW','W','NW'];
+async function windClue(pl,s,e,group){
+  const h=await hourly(pl,'wind_direction_10m',s,e),c=new Array(8).fill(0);let tot=0;
+  h.vals.forEach(v=>{if(v==null)return;c[Math.round(v/45)%8]++;tot++});
+  const rows=NAMES.map((nm,i)=>({name:nm,pct:tot?c[i]/tot*100:0})),best=rows.reduce((a,b)=>b.pct>a.pct?b:a);
+  return{bars:rows,take:`Most common: wind <b>from the ${best.name}</b> (${Math.round(best.pct)}% of hours). ${group.label}: <b>${Math.round(sum(group.idx.map(i=>rows[i].pct)))}%</b> of hours.`};
+}
+
+/* ---------- CASES ---------- */
+const P={
+  nyc:{name:'New York',lat:40.71,lon:-74.01},phl:{name:'Philadelphia',lat:39.95,lon:-75.17},syr:{name:'Syracuse',lat:43.05,lon:-76.15},
+  la:{name:'Los Angeles',lat:34.05,lon:-118.24},mtl:{name:'Montreal',lat:45.50,lon:-73.57},chb:{name:'Chibougamau, QC',lat:49.91,lon:-74.37},
+  sea:{name:'Seattle',lat:47.61,lon:-122.33},pdx:{name:'Portland',lat:45.52,lon:-122.68},lyt:{name:'Lytton, BC',lat:50.23,lon:-121.58},sfo:{name:'San Francisco',lat:37.77,lon:-122.42},
+  op:{name:'Orchard Park, NY',lat:42.77,lon:-78.74},roc:{name:'Rochester',lat:43.16,lon:-77.61},alb:{name:'Albany',lat:42.65,lon:-73.75},
+  det:{name:'Detroit',lat:42.33,lon:-83.05},cle:{name:'Cleveland',lat:41.50,lon:-81.69},erie:{name:'Middle of Lake Erie',lat:42.25,lon:-81.10}
+};
+const CASES=[
+{id:'orange',num:'001',title:'The Orange Sky',where:'New York City, June 2023',level:'Medium',sky:'#FF8A4C',
+ brief:{place:P.nyc,v:'pm2_5',s:'2023-06-01',e:'2023-06-14',band:['2023-06-06','2023-06-08'],title:"New York's air, June 1 to 14, 2023",sub:'Daily average PM2.5 (tiny smoke and dust particles).'},
+ hook:{label:'PM2.5 (µg/m³)',calc:d=>Math.max(...d.vals.filter(v=>v!=null))},
+ story:['orange1','orange2','orange3','orange4','lineup'],
+ lines:['June 6, 2023. Another normal morning in New York City.','By the next afternoon, the sky had turned orange. The sun looked like a dim red coin.','Phones lit up with air quality alerts. The number kept climbing.','Flights were delayed. Schools kept kids inside. Masks came back out.','Six suspects. One culprit. Your job: find it.'],
+ stickers:[['Flights delayed','plane'],['Kids kept inside','school'],['Masks back on','mask']],
+ causes:[{id:'traffic',t:'Rush-hour traffic',s:'Traffic',i:'car'},{id:'heat',t:'A heat wave cooking the air',s:'Heat wave',i:'therm'},{id:'fog',t:'Thick fog',s:'Fog',i:'fog'},{id:'local',t:'A big fire inside the city',s:'City fire',i:'flame'},{id:'smoke',t:'Wildfire smoke blown in from the north',s:'Far-off smoke',i:'trail'},{id:'fireworks',t:'Fireworks',s:'Fireworks',i:'spark'}],
+ answer:'smoke',
+ explain:'Hundreds of wildfires were burning in Quebec, Canada. Winds from the north carried the smoke south into the Northeast US, where it settled over New York on June 6 to 8.',
+ clues:[
+  {id:'A',i:'cal',t:'Is this normal?',q:'Compare the same two weeks in 2024.',skill:'Set a baseline',lesson:'A number means little until you compare it to normal. This shows something unusual happened, but not why.',
+   load:()=>yearsClue(P.nyc,'pm2_5',[['2023-06-01','2023-06-14'],['2024-06-01','2024-06-14']],['2023-06-06','2023-06-08'],'peak')},
+  {id:'B',i:'pin',strong:1,t:'Just New York?',q:'Check nearby and faraway cities.',skill:'Check other places',lesson:'If neighbors spike too, the cause is bigger than one city. A far city staying clean shows it is regional.',
+   load:()=>placesClue([P.nyc,P.phl,P.syr,P.la],'pm2_5','2023-06-01','2023-06-14',['2023-06-06','2023-06-08'])},
+  {id:'C',i:'trail',strong:1,t:'Follow the trail',q:'Check places to the north, all the way into Quebec.',skill:'Follow the timing',lesson:'Causes come before effects. Compare when each place got its worst air, and in what order.',
+   load:()=>placesClue([P.chb,P.mtl,P.nyc],'pm2_5','2023-05-29','2023-06-14',['2023-06-06','2023-06-08'])},
+  {id:'D',i:'wind',strong:1,t:'Which way was the wind blowing?',q:'Check wind direction over New York, June 5 to 8.',skill:'Find the mechanism',lesson:'A good explanation needs a way for the cause to reach you. Wind direction tells you where the air came from.',
+   load:()=>windClue(P.nyc,'2023-06-05','2023-06-08',{label:'From the north (NW, N, NE)',idx:[7,0,1]})},
+  {id:'E',i:'car',t:'Traffic jam?',q:'Check nitrogen dioxide, the gas car exhaust leaves behind.',skill:'Look for fingerprints',lesson:'Every suspect leaves a signature. Traffic raises NO₂ along with particles. If particles soar but NO₂ does not, traffic is off the hook.',
+   load:()=>bandClue(P.nyc,'nitrogen_dioxide','2023-06-01','2023-06-14',['2023-06-06','2023-06-08'],x=>`NO₂ on June 6 to 8 averaged <b>${f(x.in)}${x.u}</b>, against <b>${f(x.out)}${x.u}</b> on the other days.`)},
+  {id:'F',i:'therm',t:'Heat wave?',q:'Check the daily high temperature.',skill:'Test the obvious suspect',lesson:'Heat can make smog worse, so it is a fair suspect. Check it instead of assuming.',
+   load:()=>bandClue(P.nyc,'temperature_2m','2023-06-01','2023-06-14',['2023-06-06','2023-06-08'],x=>`Highs on June 6 to 8 averaged <b>${f(x.in)}°F</b>. The other days averaged <b>${f(x.out)}°F</b>.`)},
+  {id:'G',i:'fog',t:'Just fog?',q:'Check humidity. Fog forms when air is close to 100%.',skill:'Rule out lookalikes',lesson:'Fog and smoke both look hazy. Humidity tells them apart, since fog needs nearly soaked air.',
+   load:()=>bandClue(P.nyc,'relative_humidity_2m','2023-06-01','2023-06-14',['2023-06-06','2023-06-08'],x=>`Humidity on June 6 to 8 averaged <b>${f(x.in)}%</b>.`)},
+  {id:'H',i:'up',strong:1,t:'Look up',q:'Check haze through the whole column of air (aerosol optical depth).',skill:'Look at the whole system',lesson:'Street sensors only see the bottom of the air. Optical depth measures haze all the way up, which fits a plume that traveled far.',
+   load:()=>bandClue(P.nyc,'aerosol_optical_depth','2023-06-01','2023-06-14',['2023-06-06','2023-06-08'],x=>`Optical depth on June 6 to 8 averaged <b>${f(x.in)}</b>, against <b>${f(x.out)}</b> on the other days. Higher means more stuff blocking sunlight.`)}
+ ]},
+{id:'oven',num:'002',title:'The Seattle Oven',where:'Pacific Northwest, June 2021',level:'Medium',sky:'#FFC765',
+ brief:{place:P.sea,v:'temperature_2m',s:'2021-06-18',e:'2021-07-05',band:['2021-06-26','2021-06-29'],title:"Seattle's daily high, June 18 to July 5, 2021",sub:'Daily high temperature.'},
+ hook:{label:'°F in Seattle',calc:d=>Math.max(...d.vals.filter(v=>v!=null))},
+ story:['oven1','oven2','oven3','oven4','lineup'],
+ lines:['June 2021. Seattle, a city famous for gray skies and drizzle.','Then the clouds cleared out, and the heat kept building, day after day.','Seattle hit the hottest temperature in its recorded history.','Roads buckled. Stores sold out of fans. Power cables sagged in the heat.','Six suspects. One culprit. Your job: find it.'],
+ stickers:[['Roads buckled','road'],['Fans sold out','fan'],['Cables sagged','bolt']],
+ causes:[{id:'fire',t:'Wildfires nearby',s:'Wildfires',i:'flame'},{id:'muggy',t:'Hot, muggy ocean air',s:'Muggy air',i:'drop'},{id:'dome',t:'A giant dome of high pressure parked overhead',s:'High pressure',i:'gauge'},{id:'trend',t:'The slow climate trend, all by itself',s:'Slow trend',i:'trend'},{id:'days',t:'The longest days of the year',s:'Long days',i:'sun'},{id:'city',t:'Hot city concrete',s:'Concrete',i:'city'}],
+ answer:'dome',
+ explain:'A giant dome of high pressure parked over the Pacific Northwest. Air sinking under it got squeezed and heated, skies stayed clear, and winds blew from the east, down the mountains toward the coast, so cool ocean air never arrived. Scientists later found that climate change made a heat wave this extreme far more likely.',
+ clues:[
+  {id:'A',i:'cal',t:'Is this normal?',q:'Compare the same weeks in 2020.',skill:'Set a baseline',lesson:'A number means little until you compare it to normal. This shows the heat was unusual, but not why.',
+   load:()=>yearsClue(P.sea,'temperature_2m',[['2021-06-18','2021-07-05'],['2020-06-18','2020-07-05']],['2021-06-26','2021-06-29'],'peak')},
+  {id:'B',i:'pin',strong:1,t:'Just Seattle?',q:'Check Portland, a small town in Canada, and San Francisco.',skill:'Check other places',lesson:'A tiny rural town getting even hotter than the city rules out concrete. A region-wide spike points to something big in the sky.',
+   load:()=>placesClue([P.sea,P.pdx,P.lyt,P.sfo],'temperature_2m','2021-06-18','2021-07-05',['2021-06-26','2021-06-29'])},
+  {id:'C',i:'wind',strong:1,t:'Which way was the wind blowing?',q:'Check wind direction over Seattle, June 26 to 28.',skill:'Find the mechanism',lesson:"Seattle's air usually comes in cool off the Pacific to the west. Wind from the east means air sliding down the mountains, warming as it sinks.",
+   load:()=>windClue(P.sea,'2021-06-26','2021-06-28',{label:'From the east (NE, E, SE)',idx:[1,2,3]})},
+  {id:'D',i:'gauge',strong:1,t:'Check the air pressure',q:'Air pressure over Seattle, June 18 to July 5.',skill:'Measure the hidden thing',lesson:'High pressure means air is sinking. Sinking air gets squeezed and heats up, and it stops clouds from forming. You cannot see pressure, but you can measure it.',
+   load:()=>bandClue(P.sea,'pressure_msl','2021-06-18','2021-07-05',['2021-06-26','2021-06-29'],x=>`Pressure on June 26 to 29 averaged <b>${f(x.in)} hPa</b>, against <b>${f(x.out)} hPa</b> on the other days.`,)},
+  {id:'E',i:'drop',t:'Was it muggy?',q:'Check humidity.',skill:'Rule out lookalikes',lesson:'Muggy heat comes with wet ocean air. Dry heat comes from air that sank or crossed land. Humidity tells them apart.',
+   load:()=>bandClue(P.sea,'relative_humidity_2m','2021-06-18','2021-07-05',['2021-06-26','2021-06-29'],x=>`Humidity on June 26 to 29 averaged <b>${f(x.in)}%</b>, against <b>${f(x.out)}%</b> on the other days.`)},
+  {id:'F',i:'cloud',t:'Where did the clouds go?',q:'Check cloud cover.',skill:'Connect the clues',lesson:'Clear skies alone do not explain the heat, but they fit a high-pressure system, which pushes clouds away.',
+   load:()=>bandClue(P.sea,'cloud_cover','2021-06-18','2021-07-05',['2021-06-26','2021-06-29'],x=>`Cloud cover on June 26 to 29 averaged <b>${f(x.in)}%</b>, against <b>${f(x.out)}%</b> on the other days.`)},
+  {id:'G',i:'trend',t:'Just the climate trend?',q:"Check Seattle's hottest day of every year since 1950.",skill:'Trend vs. spike',lesson:'A slow trend raises the floor a little each decade. A jump this big needs a trigger on top. Climate change made this heat more likely, but the weather pattern set it off.',
+   load:async()=>{const d=await yearlyMax(P.sea,1950,2021),i=d.days.indexOf('2021'),prev=d.vals.slice(0,i),k=argmax(prev);
+     return line(d.days,'temperature_2m',[{name:"Year's hottest day",vals:d.vals}],null,`Hottest day in 2021: <b>${f(d.vals[i])}°F</b>. Before that, the record was <b>${f(prev[k])}°F</b> in ${d.days[k]}.`,{xf:k=>k,zero:false})}},
+  {id:'H',i:'sun',t:'Longest days?',q:'Compare sunlight in late June 2021 and 2020.',skill:'Check what stays the same',lesson:'Long days happen every June. If sunlight was similar in 2020, it cannot explain why 2021 was so different.',
+   load:()=>yearsClue(P.sea,'shortwave_radiation',[['2021-06-18','2021-07-05'],['2020-06-18','2020-07-05']],['2021-06-26','2021-06-29'],'mean')}
+ ]},
+{id:'snow',num:'003',title:'Six Feet in Buffalo',where:'Western New York, November 2022',level:'Hard',sky:'#C9D6E3',
+ brief:{place:P.op,v:'snowfall',s:'2022-11-12',e:'2022-11-25',band:['2022-11-17','2022-11-20'],title:'Snowfall south of Buffalo, November 12 to 25, 2022',sub:'Daily snowfall in Orchard Park, NY.'},
+ hook:{label:'inches of snow',calc:d=>sum(d.vals)},
+ story:['snow1','snow2','snow3','snow4','lineup'],
+ lines:['November 2022. Buffalo, New York, is getting ready for winter.','Then the snow started. And it did not stop for days.','In some neighborhoods, the snow piled higher than a grown adult.','Roads closed. Cars disappeared. Yet towns just 20 miles away got only a few inches.','Six suspects. One culprit. Why here?'],
+ stickers:[['Roads closed','road'],['Cars buried','car'],['Game moved','ball']],
+ causes:[{id:'noreaster',t:"A giant nor'easter storm",s:'Big storm',i:'cloud'},{id:'lake',t:'Cold wind blowing over a warm lake',s:'The lake',i:'lake'},{id:'canada',t:'Snow blown in from Canada',s:'Canada',i:'trail'},{id:'hills',t:'Hills squeezing snow out of the air',s:'Hills',i:'hill'},{id:'normal',t:'Just a normal Buffalo winter',s:'Normal winter',i:'cal'},{id:'ice',t:'Freezing rain that turned to snow',s:'Freezing rain',i:'drop'}],
+ answer:'lake',
+ explain:"Very cold air blew from the southwest along the full length of Lake Erie, which was still warm from summer. The lake pumped heat and moisture into the air, which rose and dumped it as snow in a narrow band aimed at Buffalo's southern suburbs. Towns outside that band barely got any.",
+ clues:[
+  {id:'A',i:'cal',t:'Is this normal?',q:'Compare the same weeks in 2021.',skill:'Set a baseline',lesson:'Buffalo is snowy, so "lots of snow" needs a comparison. This shows how far outside normal it was.',
+   load:()=>yearsClue(P.op,'snowfall',[['2022-11-12','2022-11-25'],['2021-11-12','2021-11-25']],['2022-11-17','2022-11-20'],'total')},
+  {id:'B',i:'pin',strong:1,t:'Just Buffalo?',q:'Check Rochester and Albany, further east.',skill:'Check other places',lesson:'A big storm hits a wide area. Snow that piles up in one spot and skips its neighbors points to something local.',
+   load:()=>placesClue([P.op,P.roc,P.alb],'snowfall','2022-11-12','2022-11-25',['2022-11-17','2022-11-20'],'total')},
+  {id:'C',i:'wind',strong:1,t:'Which way was the wind blowing?',q:'Check wind direction south of Buffalo, November 17 to 20.',skill:'Find the mechanism',lesson:'Lake Erie runs southwest to northeast, ending at Buffalo. Wind from the southwest crosses the whole lake before it arrives.',
+   load:()=>windClue(P.op,'2022-11-17','2022-11-20',{label:'From the southwest or west (SW, W)',idx:[5,6]})},
+  {id:'D',i:'lake',strong:1,t:'Warm lake, cold air?',q:'Compare the air over Lake Erie with the air on land.',skill:'Find the energy source',lesson:'A lake warmer than the air acts like a pot of steaming water. It feeds heat and moisture up into the cold air, which turns into snow downwind.',
+   load:()=>placesClue([P.erie,P.op],'temp_mean','2022-11-12','2022-11-25',['2022-11-17','2022-11-20']).then(r=>{const a=mean(r.series[0].vals.filter((v,i)=>r.labels[i]>='2022-11-17'&&r.labels[i]<='2022-11-20')),b=mean(r.series[1].vals.filter((v,i)=>r.labels[i]>='2022-11-17'&&r.labels[i]<='2022-11-20'));r.take=`On November 17 to 20, the air over the lake averaged <b>${f(a)}°F</b>. On land in Orchard Park it averaged <b>${f(b)}°F</b>.`;r.zero=false;return r})},
+  {id:'E',i:'gauge',t:'A giant storm?',q:'Check air pressure. Big storms show a deep drop.',skill:'Look for fingerprints',lesson:'Big snowstorms come with a deep drop in pressure. If pressure stayed fairly normal, the snow was made locally.',
+   load:()=>bandClue(P.op,'pressure_msl','2022-11-12','2022-11-25',['2022-11-17','2022-11-20'],x=>{const k=argmin(x.d.vals);return`Lowest pressure: <b>${f(x.d.vals[k])} hPa</b> on ${day(x.d.days[k])}. During the snow it averaged <b>${f(x.in)} hPa</b>.`}).then(r=>({...r,zero:false}))},
+  {id:'F',i:'therm',t:'Cold enough?',q:'Check the daily average temperature.',skill:'Needed vs. enough',lesson:'Cold air is needed for snow, but Rochester and Albany were cold too. Something can be required without being the cause.',
+   load:()=>placesClue([P.op,P.roc],'temp_mean','2022-11-12','2022-11-25',['2022-11-17','2022-11-20']).then(r=>{r.take=`Average temperature November 17 to 20: `+r.series.map(s=>`${esc(s.name)} <b>${f(mean(s.vals.filter((v,i)=>r.labels[i]>='2022-11-17'&&r.labels[i]<='2022-11-20')))}°F</b>`).join(', ')+'.';r.zero=false;return r})},
+  {id:'G',i:'wind2',t:'How windy?',q:'Check wind speed.',skill:'Connect the clues',lesson:'Steady, strong wind from one direction keeps a snow band parked over the same place for days.',
+   load:()=>bandClue(P.op,'wind_speed_10m','2022-11-12','2022-11-25',['2022-11-17','2022-11-20'],x=>`Wind on November 17 to 20 averaged <b>${f(x.in)} mph</b>, against <b>${f(x.out)} mph</b> on the other days.`)},
+  {id:'H',i:'trail',strong:1,t:'Check upwind',q:'Check Detroit and Cleveland, where the wind came from.',skill:'Follow the air',lesson:'If the air was not dropping snow before it reached the lake, then the lake itself must be making the snow.',
+   load:()=>placesClue([P.op,P.det,P.cle],'snowfall','2022-11-12','2022-11-25',['2022-11-17','2022-11-20'],'total')}
+ ]}
+];
+
+/* ---------- icons ---------- */
+const IC={
+ cal:['#FFC93C','<rect x="4" y="6" width="18" height="16" rx="3"/><path d="M4 11h18M9 3v5M17 3v5"/>'],
+ pin:['#4D9DFF','<path d="M13 23s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="13" cy="11" r="2.5"/>'],
+ trail:['#2BC48A','<circle cx="6" cy="20" r="2"/><circle cx="13" cy="13" r="2"/><circle cx="20" cy="6" r="2"/><path d="M7.5 18.5l4-4M14.5 11.5l4-4"/>'],
+ wind:['#A7D8FF','<path d="M3 9h13a3 3 0 1 0-3-3M3 14h18a3 3 0 1 1-3 3M3 19h8"/>'],
+ wind2:['#D6F0FF','<path d="M3 8h15a3 3 0 1 0-3-3M3 13h19M3 18h12a3 3 0 1 1-3 3"/>'],
+ car:['#FF8A6B','<path d="M4 16l2-6a2 2 0 0 1 2-1.5h10a2 2 0 0 1 2 1.5l2 6v4H4z"/><circle cx="8" cy="20" r="2"/><circle cx="18" cy="20" r="2"/>'],
+ therm:['#FF6B4A','<path d="M11 15V5a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/>'],
+ fog:['#D6E4F0','<path d="M3 9h20M5 13h16M3 17h20M7 21h12"/>'],
+ up:['#C9B6FF','<path d="M13 22V5M7 11l6-6 6 6"/>'],
+ gauge:['#FFD3E0','<path d="M4 18a9 9 0 1 1 18 0"/><path d="M13 18l5-6"/><circle cx="13" cy="18" r="1.6"/>'],
+ drop:['#9EE6FF','<path d="M13 3s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/>'],
+ cloud:['#E3E8EF','<path d="M7 19h12a4 4 0 0 0 0-8 6 6 0 0 0-11.5-1A4.5 4.5 0 0 0 7 19z"/>'],
+ trend:['#B6F0C9','<path d="M3 20l6-6 4 3 9-10"/><path d="M16 7h6v6"/>'],
+ sun:['#FFE27A','<circle cx="13" cy="13" r="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5 5l2 2M19 19l2 2M5 21l2-2M19 7l2-2"/>'],
+ lake:['#7CC6FF','<path d="M3 16c3-2 5 2 8 0s5 2 8 0 3 0 4 0M3 21c3-2 5 2 8 0s5 2 8 0 3 0 4 0"/><path d="M9 11c0-2 2-2 2-4M15 11c0-2 2-2 2-4"/>'],
+ flame:['#FFB15C','<path d="M13 23c-4 0-7-3-7-7 0-5 5-7 5-12 3 2 4 5 4 7 1-1 2-2 2-4 2 2 3 5 3 9 0 4-3 7-7 7z"/>'],
+ spark:['#FFD86B','<path d="M13 3v6M13 17v6M3 13h6M17 13h6M6 6l4 4M16 16l4 4M6 20l4-4M16 10l4-4"/>'],
+ city:['#E8D9C6','<path d="M3 23V10h6v13M9 23V4h8v19M17 23V12h6v11M2 23h22"/>'],
+ hill:['#C8E6A0','<path d="M2 21l7-10 5 6 3-4 7 8z"/>']
+};
+const icon=(k,big)=>{const[bg,p]=IC[k];return`<span class="ic" style="background:${bg}${big?';width:64px;height:64px;margin:0 auto 6px':''}"><svg viewBox="0 0 26 26" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ${big?'style="width:38px;height:38px"':''}>${p}</svg></span>`};
+
+/* ---------- scenes ---------- */
+const INK='#2B2118';
+function city(seed,o={}){
+  let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const cols=o.cols||['#FFF1DC','#FFD9A8','#FFC48A','#F7E2C6'],y0=o.y0||450;let x=-8,h='';
+  if(o.tower)h+=`<g fill="#FFF1DC" stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M606 140v320h10V140z"/><path d="M596 150h30l-6 16h-18z"/><ellipse cx="611" cy="140" rx="48" ry="11"/><path d="M611 129V84"/></g>`;
+  while(x<808){const w=44+r()*52,ht=(o.lo||100)+r()*(o.hi||170),y=y0-ht;
+    h+=`<rect x="${x|0}" y="${y|0}" width="${w|0}" height="${ht+10|0}" rx="5" fill="${cols[r()*cols.length|0]}" stroke="${INK}" stroke-width="3"/>`;
+    if(o.snow)h+=`<rect x="${x-3|0}" y="${y-7|0}" width="${w+6|0}" height="13" rx="6" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+    for(let wy=y+18;wy<y0-14;wy+=24)for(let wx=x+9;wx<x+w-14;wx+=16)if(r()>.35)h+=`<rect x="${wx|0}" y="${wy|0}" width="8" height="11" rx="2" fill="${INK}" opacity=".75"/>`;
+    x+=w-3}
+  return h;
+}
+const cloudP=(x,y,sc,cls='',fill='#fff')=>`<g transform="translate(${x} ${y}) scale(${sc})"><g class="${cls}"><path d="M10 40c-12 0-14-18 0-20 4-16 28-18 34-4 14-4 24 8 18 24z" fill="${fill}" stroke="${INK}" stroke-width="${3/sc}" stroke-linejoin="round"/></g></g>`;
+const sticker=(x,y,label,k,delay,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><g class="pop" style="animation-delay:${delay}s"><rect x="5" y="5" width="230" height="74" rx="18" fill="${INK}"/><rect width="230" height="74" rx="18" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="38" cy="37" r="22" fill="#FFC93C" stroke="${INK}" stroke-width="3"/>${glyph(k)}<text x="72" y="45" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="22" fill="${INK}">${esc(label)}</text></g></g>`;
+const glyph=k=>{const g={plane:'M26 40l24-6-8-6 2-3 12 5 8-3c3-1 4 2 1 3l-8 4-3 12-3 1-1-10-14 6z',school:'M24 50V34l14-9 14 9v16zM34 50v-8h8v8',mask:'M22 32c6 4 26 4 32 0v8c-4 8-28 8-32 0zM22 34l-4-2M54 34l4-2',road:'M30 54l6-34M46 54l-6-34M38 26v4M38 36v4M38 46v4',fan:'M38 37m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M38 34c-2-8 6-12 8-6zM41 39c8 0 8 8 2 9zM35 39c-6 5-11-1-6-6z',bolt:'M40 22l-10 18h8l-4 14 12-20h-8z',car:'M24 46l3-9a3 3 0 0 1 3-2h16a3 3 0 0 1 3 2l3 9v5H24zM29 51v3M47 51v3',ball:'M24 37c4-9 24-9 28 0-4 9-24 9-28 0zM33 37h10M35 34v6M41 34v6'}[k];return`<path d="${g}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`};
+const ground=(c='#8FD18A')=>`<rect x="-10" y="438" width="820" height="30" fill="${c}" stroke="${INK}" stroke-width="3"/>`;
+function flakes(n,seed){let s=seed,h='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)h+=`<circle class="fall" style="animation-duration:${3+r()*4}s;animation-delay:-${r()*6}s" cx="${r()*800|0}" cy="${r()*480|0}" r="${3+r()*5|0}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;return h}
+function bigNumber(label,bg){return`<rect width="800" height="450" fill="${bg}"/><g transform="translate(400 225)"><g class="pop"><rect x="-205" y="-115" width="420" height="240" rx="30" fill="${INK}"/><rect x="-215" y="-125" width="420" height="240" rx="30" fill="#fff" stroke="${INK}" stroke-width="4"/><text id="cnt" x="-5" y="15" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="104" fill="${INK}">0</text><text x="-5" y="70" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="24" fill="#7a6a5c">${esc(label)}</text></g></g>`}
+const SC={
+ orange1:()=>`<rect width="800" height="450" fill="#8FD3FF"/><circle cx="640" cy="100" r="46" fill="#FFE27A" stroke="${INK}" stroke-width="3"/>${cloudP(60,60,1.6,'drift')}${cloudP(330,30,1.2,'drift')}${city(5)}`,
+ orange2:()=>`<rect width="800" height="450" fill="#8FD3FF" class="toOrange"/><circle cx="640" cy="100" r="46" fill="#FFE27A" stroke="${INK}" stroke-width="3" class="dim" style="transform-origin:center"/>${city(5)}<rect width="800" height="450" fill="#C2410C" class="haze"/>`,
+ orange3:()=>bigNumber('PM2.5 (µg/m³), daily average','#FF7A3D'),
+ orange4:c=>`<rect width="800" height="450" fill="#FF7A3D"/>${city(5,{cols:['#E9A87C','#D9925F','#F0B88E']})}<rect width="800" height="450" fill="#C2410C" opacity=".3"/>${c.stickers.map((s,i)=>sticker(60+i*235,70+i*55,s[0],s[1],.2+i*.45,[-4,3,-2][i])).join('')}`,
+ oven1:()=>`<rect width="800" height="450" fill="#B8C4CC"/><g stroke="#5A6B78" stroke-width="3" stroke-linecap="round">${Array.from({length:26},(_,i)=>`<path class="rain" style="animation-delay:-${(i%7)/9}s" d="M${i*32} ${(i*53)%380} l-8 22"/>`).join('')}</g>${cloudP(40,30,1.8)}${cloudP(360,10,1.6)}${city(9,{cols:['#DDE3E8','#C9D2D9','#EEF1F3'],tower:1})}`,
+ oven2:()=>`<rect width="800" height="450" fill="#B8C4CC" class="toHot"/><circle cx="400" cy="140" r="50" fill="#FFD23C" stroke="${INK}" stroke-width="3" class="grow"/>${cloudP(40,30,1.8,'away')}${cloudP(360,10,1.6,'away')}${city(9,{tower:1})}<g fill="none" stroke="#FF6B4A" stroke-width="4" stroke-linecap="round">${[120,300,520,690].map((x,i)=>`<path class="wave" style="animation-delay:-${i*.4}s" d="M${x} 250q10-12 0-24t0-24"/>`).join('')}</g>`,
+ oven3:()=>bigNumber('°F daily high, Seattle','#FFC765')+`<g transform="translate(120 70)"><rect x="0" y="0" width="44" height="260" rx="22" fill="#fff" stroke="${INK}" stroke-width="4"/><rect class="rise" x="10" y="40" width="24" height="210" rx="12" fill="#FF6B4A"/><circle cx="22" cy="280" r="38" fill="#FF6B4A" stroke="${INK}" stroke-width="4"/></g>`,
+ oven4:c=>`<rect width="800" height="450" fill="#FFC765"/>${city(9,{tower:1})}${c.stickers.map((s,i)=>sticker(60+i*235,70+i*55,s[0],s[1],.2+i*.45,[-4,3,-2][i])).join('')}`,
+ snow1:()=>`<rect width="800" height="450" fill="#C9D6E3"/>${cloudP(80,40,1.6,'drift','#EEF2F6')}${cloudP(420,20,1.4,'drift','#EEF2F6')}${flakes(10,3)}${city(14,{cols:['#E7D3C1','#D9C1AC','#F2E6DA']})}${ground('#EEF2F6')}`,
+ snow2:()=>`<rect width="800" height="450" fill="#AFC0D1"/>${city(14,{cols:['#E7D3C1','#D9C1AC','#F2E6DA'],snow:1})}<rect class="rise" x="-10" y="330" width="820" height="140" fill="#fff" stroke="${INK}" stroke-width="3"/>${flakes(70,8)}`,
+ snow3:()=>bigNumber('inches of snow, Orchard Park, NY','#AFC0D1')+`<g transform="translate(110 60)"><rect width="56" height="300" rx="8" fill="#FFC93C" stroke="${INK}" stroke-width="4"/>${Array.from({length:12},(_,i)=>`<path d="M0 ${25+i*23}h${i%2?14:24}" stroke="${INK}" stroke-width="3"/>`).join('')}<rect class="rise" x="-14" y="120" width="84" height="190" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/></g>`,
+ snow4:c=>`<rect width="800" height="450" fill="#AFC0D1"/>${city(14,{cols:['#E7D3C1','#D9C1AC','#F2E6DA'],snow:1})}<rect x="-10" y="380" width="820" height="90" fill="#fff" stroke="${INK}" stroke-width="3"/>${flakes(25,4)}${c.stickers.map((s,i)=>sticker(60+i*235,70+i*55,s[0],s[1],.2+i*.45,[-4,3,-2][i])).join('')}`
+};
+
+/* ---------- navigation ---------- */
+let C=CASES[0],opened=new Set(),cur=null,briefData=null,briefPromise=null,sceneI=0,timer=null;
+const MOVES=5;
+const go=id=>{document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',String(t.dataset.go===(id==='lab'?'lab':'home'))));if(id!=='story')clearTimeout(timer);if(id==='home')renderHome();scrollTo({top:0})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+const store={get(k){try{return JSON.parse(localStorage.getItem('dd-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('dd-'+k,JSON.stringify(v))}catch{}}};
+const star=(on,sz)=>`<svg viewBox="0 0 64 64" aria-hidden="true"${sz?` style="width:${sz}px;height:${sz}px"`:''}><path d="M32 5l8.3 17 18.7 2.7-13.5 13.2 3.2 18.6L32 47.7 15.3 56.5l3.2-18.6L5 24.7 23.7 22z" fill="${on?'#FFC93C':'#fff'}" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/></svg>`;
+function renderHome(){
+  $('#cases').innerHTML=CASES.map(c=>{const st=store.get(c.id);
+    return`<button class="box case" data-case="${c.id}"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${c.id==='orange'?SC.orange4({stickers:[]}):c.id==='oven'?SC.oven4({stickers:[]}):SC.snow4({stickers:[]})}</svg>
+    <span class="meta"><span class="row1"><span class="pill">Case ${c.num}</span><span class="mini" aria-label="${st??0} of 3 stars">${[1,2,3].map(i=>star(i<=(st??0),20)).join('')}</span></span><h3>${esc(c.title)}</h3><span class="small">${esc(c.where)} · ${c.level}</span></span></button>`}).join('');
+}
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)startCase(b.dataset.case)});
+
+function startCase(id){
+  C=CASES.find(c=>c.id===id);opened=new Set();cur=null;briefData=null;
+  const b=C.brief;
+  briefPromise=daily(b.place,b.v,b.s,b.e).then(d=>{briefData={labels:d.days,band:b.band,unit:VARS[b.v].unit,series:[{name:VARS[b.v].label,vals:d.vals}],zero:!/°F|hPa/.test(VARS[b.v].unit),raw:d};return briefData}).catch(()=>null);
+  $('#accuseForm').reset();
+  $('#caseTitle').textContent=`Case ${C.num}: ${C.title}`;
+  $('#causes').innerHTML=C.causes.map(c=>`<label class="opt"><input type="radio" name="cause" value="${c.id}" required><span class="dot"></span>${esc(c.t)}</label>`).join('');
+  renderBoard();showBrief();
+  sceneI=0;go('story');showScene();
+}
+
+/* ---------- story player ---------- */
+function showScene(){
+  clearTimeout(timer);
+  const key=C.story[sceneI],last=sceneI===C.story.length-1,st=$('#stage');
+  $('#caption').textContent=C.lines[sceneI];
+  $('#dots').innerHTML=C.story.map((_,i)=>`<i class="${i<=sceneI?'on':''}"></i>`).join('');
+  $('#next').textContent=last?'Take the case':'Next';$('#next').className='btn'+(last?' go':'');
+  $('#skip').hidden=last;
+  if(key==='lineup'){st.className='stage auto';st.innerHTML=`<div class="lineup">${C.causes.map((c,i)=>`<div class="sus pop" style="animation-delay:${i*.12}s">${icon(c.i,1)}<b>${esc(c.s)}</b></div>`).join('')}</div>`;return}
+  st.className='stage';st.style.background='';
+  st.innerHTML=`<svg class="st" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SC[key](C)}</svg>`;
+  const cnt=st.querySelector('#cnt');
+  if(cnt)briefPromise.then(d=>{if(!d||!st.contains(cnt)){if(!d)cnt.textContent='?';return}
+    const goal=C.hook.calc(d.raw),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1800;
+    const tick=t=>{const p=Math.min(1,(t-t0)/dur);cnt.textContent=f(goal*(1-(1-p)**3));if(p<1&&st.contains(cnt))requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  timer=setTimeout(()=>{if(!$('#story').hidden&&sceneI<C.story.length-1){sceneI++;showScene()}},6500);
+}
+$('#next').addEventListener('click',()=>{if(sceneI<C.story.length-1){sceneI++;showScene()}else go('board')});
+$('#skip').addEventListener('click',()=>go('board'));
+$('#stage').addEventListener('click',()=>{if(sceneI<C.story.length-1){sceneI++;showScene()}});
+
+/* ---------- board ---------- */
+const glass=on=>`<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="${on?'#FFC93C':'#fff'}" stroke="#2B2118" stroke-width="3"/><path d="M18 18l8 8" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/></svg>`;
+function renderBoard(){
+  const left=MOVES-opened.size;
+  $('#moves').innerHTML=Array.from({length:MOVES},(_,i)=>glass(i<left)).join('')+`<span>${left} left</span>`;
+  $('#deck').innerHTML=C.clues.map(c=>{const o=opened.has(c.id);
+    return`<button class="clue${o?' open':''}${cur===c.id?' cur':''}" data-id="${c.id}" ${!o&&left<=0?'disabled':''}>${icon(c.i)}<span><b>${esc(c.t)}</b><small>${o?'<span class="got">Opened</span>':esc(c.q)}</small></span></button>`}).join('');
+  $('#toAccuse').disabled=!opened.size;
+  $('#evidence').innerHTML=C.clues.map(c=>`<label class="opt"><input type="checkbox" name="ev" value="${c.id}" ${opened.has(c.id)?'':'disabled'}><span class="dot"></span>${esc(c.t)}</label>`).join('');
+}
+function showBrief(){
+  const v=$('#viewer'),b=C.brief;
+  v.innerHTML=`<span class="vtag">Exhibit A</span><h3>${esc(b.title)}</h3><p class="small">${esc(b.sub)} Yellow: when it happened.</p><div class="fig" id="vf"><p class="load">Pulling real data…</p></div><p class="take">Pick a clue to start digging. Each one costs a move, so choose wisely.</p>`;
+  briefPromise.then(d=>{if(cur||!$('#vf'))return;if(d)lineChart($('#vf'),d);else $('#vf').innerHTML='<p class="err">Could not load the data. Open this file in a normal browser tab and turn off ad blockers.</p>'});
+}
+async function openClue(id){
+  const c=C.clues.find(x=>x.id===id);
+  if(!opened.has(id)){if(opened.size>=MOVES)return;opened.add(id)}
+  cur=id;renderBoard();
+  const v=$('#viewer');
+  v.innerHTML=`<span class="vtag">Clue ${c.id}</span><h3>${esc(c.t)}</h3><p class="small">${esc(c.q)}</p><div id="vb" class="load">Pulling real data…</div>`;
+  if(innerWidth<=820)v.scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    const r=await c.load();if(cur!==id)return;
+    const vb=$('#vb');vb.className='';
+    if(r.bars)vb.innerHTML=`<div class="bars">${r.bars.map(b=>`<div class="bar"><span>${b.name}</span><div><i style="width:${b.pct.toFixed(1)}%"></i></div><span>${Math.round(b.pct)}%</span></div>`).join('')}</div><p class="small" style="margin-top:8px">Share of hours the wind came from each direction</p><p class="take">${r.take}</p>`;
+    else{vb.innerHTML=legend(r.series)+'<div class="fig" id="vf"></div>'+`<p class="take">${r.take}</p>`;lineChart($('#vf'),r)}
+  }catch(e){if(cur!==id)return;$('#vb').className='err';$('#vb').textContent='Could not load this clue: '+why(e)+'. Then tap it again. It will not cost another move.'}
+}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.clue');if(b&&!b.disabled)openClue(b.dataset.id)});
+$('#toAccuse').addEventListener('click',()=>go('accuse'));
+$('#evidence').addEventListener('change',e=>{if(document.querySelectorAll('input[name=ev]:checked').length>2)e.target.checked=false});
+$('#accuseForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const cause=new FormData(e.target).get('cause');if(!cause)return;
+  const ev=[...document.querySelectorAll('input[name=ev]:checked')].map(x=>x.value);
+  const strong=ev.filter(id=>C.clues.find(c=>c.id===id).strong).length,right=cause===C.answer;
+  const n=!right?0:strong>=2?3:strong===1?2:1;
+  store.set(C.id,Math.max(n,store.get(C.id)??0));
+  const best=C.clues.filter(c=>c.strong).map(c=>c.id).join(', ');
+  const head=['Not this time','Right, but prove it','Nice work','Case closed'][n];
+  const msg=['The data points somewhere else. Here is what really happened.',
+    `You named the right culprit, but your clues do not show how it happened. Clues ${best} would.`,
+    'Right culprit with real proof. One more strong clue would make it airtight.',
+    'Right culprit, and your evidence shows exactly how it happened.'][n];
+  $('#result').innerHTML=`<div class="box result"><div class="stars" aria-label="${n} of 3 stars">${[1,2,3].map(i=>star(i<=n)).join('')}</div><h2>${head}</h2><p class="big">${msg}</p><p class="big"><b>What happened:</b> ${esc(C.explain)}</p>
+    <div class="lessons">${C.clues.map(c=>`<div class="lesson"><span class="small">${opened.has(c.id)?'You opened this':'Clue '+c.id}</span><b>${esc(c.skill)}</b>${esc(c.lesson)}</div>`).join('')}</div>
+    <div class="again"><button class="btn plain" type="button" data-go="home">Pick another case</button><button class="btn go" data-go="lab" type="button">Try the Open Lab</button></div></div>`;
+  go('result');
+});
+
+/* ---------- open lab ---------- */
+let places=[P.nyc],labData=null;
+$('#var').innerHTML=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+const chips=()=>{$('#chips').innerHTML=places.map((p,i)=>`<span class="chip"><i style="background:${COLORS[i]}"></i>${esc(p.name)}<button type="button" data-i="${i}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join('');$('#add').disabled=places.length>=3};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){places.splice(+b.dataset.i,1);chips()}});
+async function addPlace(){
+  const q=$('#q').value.trim();if(!q||places.length>=3)return;
+  $('#labHint').textContent='Looking up '+q+'…';
+  try{const j=await api(GEO,{name:q,count:1,language:'en',format:'json'}),r=j.results?.[0];
+    if(!r){$('#labHint').textContent='No place found for "'+q+'". Try a bigger nearby city.';return}
+    places.push({name:r.name+(r.admin1&&r.admin1!==r.name?', '+r.admin1:'')+(r.country_code&&r.country_code!=='US'?' ('+r.country_code+')':''),lat:r.latitude,lon:r.longitude});
+    $('#q').value='';$('#labHint').textContent='Added. Air quality data starts August 2022. Weather goes back to 1940.';chips();
+  }catch(e){$('#labHint').textContent='Lookup failed: '+why(e)}
+}
+$('#add').addEventListener('click',addPlace);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPlace()}});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('#run').addEventListener('click',async()=>{
+  const v=$('#var').value,s=$('#from').value,e=$('#to').value,o=$('#labOut'),meta=VARS[v];
+  const say=t=>{o.innerHTML=`<p class="err">${esc(t)}</p>`};
+  if(!places.length)return say('Add at least one place.');
+  if(!s||!e||s>e)return say('Pick a start date before the end date.');
+  if(e>today())return say('The end date cannot be in the future.');
+  if((Date.parse(e)-Date.parse(s))/864e5>731)return say('Keep it to 2 years or less per pull.');
+  if(meta.src==='aq'&&s<'2022-08-01')return say('Air quality data starts August 1, 2022. Pick a later start date, or choose a weather measure.');
+  o.innerHTML='<p class="load">Pulling real data…</p>';$('#run').disabled=true;
+  try{
+    const r=await Promise.all(places.map(p=>daily(p,v,s,e)));
+    const days=r[0].days,series=places.map((p,j)=>({name:p.name,vals:days.map(k=>{const i=r[j].days.indexOf(k);return i<0?null:r[j].vals[i]})}));
+    labData={days,series};const u=U(v);
+    o.innerHTML=`<h3 style="margin-top:8px">${esc(meta.label)}${meta.unit?' ('+esc(meta.unit)+')':''}</h3><p class="small">${meta.agg==='max'?'Daily maximum':meta.agg==='sum'?'Daily total':'Daily average'}, ${esc(day(s))} ${s.slice(0,4)} to ${esc(day(e))} ${e.slice(0,4)}</p>`+legend(series)+'<div class="fig" id="lf"></div>'+
+      `<div class="scroll"><table><thead><tr><th>Place</th><th class="num">Average</th><th class="num">Highest day</th></tr></thead><tbody>${series.map(sr=>{const k=argmax(sr.vals);return`<tr><td>${esc(sr.name)}</td><td class="num">${f(mean(sr.vals))}${esc(u)}</td><td class="num">${k<0?'–':f(sr.vals[k])+esc(u)+'<br><span class="small">'+esc(day(days[k]))+' '+days[k].slice(0,4)+'</span>'}</td></tr>`}).join('')}</tbody></table></div>`+
+      `<div class="row" style="margin-top:16px"><button class="btn plain" id="dl" type="button">Download CSV</button><button class="btn plain" id="cp" type="button">Copy CSV</button><span class="small" id="cpMsg"></span></div>`;
+    lineChart($('#lf'),{labels:days,unit:meta.unit,series,zero:meta.unit!=='°F'&&v!=='pressure_msl'});
+    $('#dl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download=`${v}_${s}_${e}.csv`;document.body.append(a);a.click();a.remove()});
+    $('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());$('#cpMsg').textContent='Copied.'}catch{$('#cpMsg').textContent='Copy was blocked. Use Download instead.'}});
+  }catch(err){say('Could not load data: '+why(err)+'.')}
+  $('#run').disabled=false;
+});
+const csv=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"';return['date',...labData.series.map(s=>q(s.name))].join(',')+'\n'+labData.days.map((k,i)=>[k,...labData.series.map(s=>s.vals[i]==null?'':+s.vals[i].toFixed(3))].join(',')).join('\n')};
+
+renderHome();chips();
+}
+</script>
+</body>
+</html>
